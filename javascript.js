@@ -1,4 +1,4 @@
-const WHATSAPP_NUMBER = "5511999999999";
+const WHATSAPP_NUMBER = "5511974763524";
 
 const products = [
     // SHAMPOOS
@@ -172,28 +172,46 @@ function getCartEntries() {
 }
 
 function renderProducts(categoryFilter = "Todos") {
-    // 1. Filtra a lista de acordo com a categoria escolhida
-    const filteredProducts = categoryFilter === "Todos" 
-        ? products 
+    const filteredProducts = categoryFilter === "Todos"
+        ? products
         : products.filter(product => product.category === categoryFilter);
 
-    // 2. Desenha no HTML apenas os produtos filtrados
     productGrid.innerHTML = filteredProducts.map((product) => `
         <article class="product-card reveal">
             <div class="product-image">
                 <img src="${product.image}" alt="${product.name}" loading="lazy">
             </div>
+
             <div class="product-info">
-                <div class="rating" aria-label="Avaliação cinco estrelas">★★★★★</div>
+                <div class="rating" aria-label="Avaliação cinco estrelas">
+                    ★★★★★
+                </div>
+
                 <span class="category">${product.category}</span>
+
                 <h3>${product.name}</h3>
-                <p class="product-description">${product.description}</p>
+
+                <p class="product-description">
+                    ${product.description}
+                </p>
+
                 <div class="price-row">
                     <div>
-                        <span class="price-old">${formatCurrency(product.oldPrice)}</span>
-                        <span class="price-current">${formatCurrency(product.price)}</span>
+                        <span class="price-old">
+                            ${formatCurrency(product.oldPrice)}
+                        </span>
+
+                        <span class="price-current">
+                            ${formatCurrency(product.price)}
+                        </span>
                     </div>
-                    <button class="add-cart" type="button" data-add-cart="${product.id}" aria-label="Adicionar ${product.name} ao carrinho">
+
+                    <button 
+                        class="add-cart" 
+                        type="button" 
+                        data-add-cart="${product.id}" 
+                        aria-label="Adicionar ${product.name} ao carrinho"
+                    >
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M6 6h15l-1.6 8.1a2 2 0 0 1-2 1.6H9.1a2 2 0 0 1-2-1.7L5.4 3.8H2"></path>
                             <circle cx="9.5" cy="20" r="1.4"></circle>
@@ -205,32 +223,73 @@ function renderProducts(categoryFilter = "Todos") {
         </article>
     `).join("");
 
-    // 3. Garante que a animação de surgimento funcione para os novos itens filtrados
     setupRevealAnimation();
 }
+
 function renderCart() {
     const entries = getCartEntries();
-    const quantity = entries.reduce((total, item) => total + item.quantity, 0);
-    const total = entries.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+    const quantity = entries.reduce(
+        (total, item) => total + item.quantity,
+        0
+    );
+
+    const total = entries.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+    );
 
     cartCount.textContent = quantity;
     cartTotal.textContent = formatCurrency(total);
-    cartEmpty.classList.toggle("is-visible", entries.length === 0);
-    cartSummary.classList.toggle("is-hidden", entries.length === 0);
+
+    cartEmpty.classList.toggle(
+        "is-visible",
+        entries.length === 0
+    );
+
+    cartSummary.classList.toggle(
+        "is-hidden",
+        entries.length === 0
+    );
 
     cartItems.innerHTML = entries.map((item) => `
         <article class="cart-item">
             <img src="${item.image}" alt="${item.name}">
+
             <div>
                 <h3>${item.name}</h3>
+
                 <p>${formatCurrency(item.price)}</p>
+
                 <div class="quantity-row">
-                    <div class="quantity-controls" aria-label="Quantidade de ${item.name}">
-                        <button type="button" data-decrease="${item.id}" aria-label="Diminuir quantidade">−</button>
+                    <div 
+                        class="quantity-controls" 
+                        aria-label="Quantidade de ${item.name}"
+                    >
+                        <button 
+                            type="button" 
+                            data-decrease="${item.id}"
+                        >
+                            −
+                        </button>
+
                         <span>${item.quantity}</span>
-                        <button type="button" data-increase="${item.id}" aria-label="Aumentar quantidade">+</button>
+
+                        <button 
+                            type="button" 
+                            data-increase="${item.id}"
+                        >
+                            +
+                        </button>
                     </div>
-                    <button class="remove-item" type="button" data-remove="${item.id}">Remover</button>
+
+                    <button 
+                        class="remove-item" 
+                        type="button" 
+                        data-remove="${item.id}"
+                    >
+                        Remover
+                    </button>
                 </div>
             </div>
         </article>
@@ -239,8 +298,11 @@ function renderCart() {
 
 function showToast(message) {
     toast.textContent = message;
+
     toast.classList.add("is-visible");
+
     window.clearTimeout(showToast.timeout);
+
     showToast.timeout = window.setTimeout(() => {
         toast.classList.remove("is-visible");
     }, 2400);
@@ -263,10 +325,16 @@ function closeMenu() {
 
 function addToCart(productId) {
     state.cart[productId] = (state.cart[productId] || 0) + 1;
+
     saveCart();
     renderCart();
-    const product = products.find((item) => item.id === productId);
+
+    const product = products.find(
+        (item) => item.id === productId
+    );
+
     showToast(`${product.name} foi adicionado ao carrinho.`);
+
     openCart();
 }
 
@@ -293,8 +361,15 @@ function checkout() {
         return;
     }
 
-    const total = entries.reduce((sum, item) => sum + item.price * item.quantity, 0);
-    const productLines = entries.map((item) => `- ${item.quantity}x ${item.name} (${formatCurrency(item.price)})`);
+    const total = entries.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+    );
+
+    const productLines = entries.map(
+        (item) => `- ${item.quantity}x ${item.name} (${formatCurrency(item.price)})`
+    );
+
     const message = [
         "Olá! Gostaria de finalizar meu pedido na Brilho em Foco:",
         "",
@@ -303,16 +378,18 @@ function checkout() {
         `Total: ${formatCurrency(total)}`
     ].join("\n");
 
-    window.open(buildWhatsAppUrl(message), "_blank", "noopener");
+    window.open(
+        buildWhatsAppUrl(message),
+        "_blank",
+        "noopener"
+    );
 }
 
 function setupImageFallbacks() {
     document.addEventListener("error", (event) => {
         const image = event.target;
 
-        if (image.tagName !== "IMG") {
-            return;
-        }
+        if (image.tagName !== "IMG") return;
 
         image.removeAttribute("src");
         image.alt = `${image.alt} - imagem indisponível`;
@@ -324,7 +401,10 @@ function setupRevealAnimation() {
     const revealItems = document.querySelectorAll(".reveal");
 
     if (!("IntersectionObserver" in window)) {
-        revealItems.forEach((item) => item.classList.add("is-visible"));
+        revealItems.forEach((item) => {
+            item.classList.add("is-visible");
+        });
+
         return;
     }
 
@@ -335,7 +415,9 @@ function setupRevealAnimation() {
                 observer.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.12 });
+    }, {
+        threshold: 0.12
+    });
 
     revealItems.forEach((item) => observer.observe(item));
 }
@@ -343,7 +425,11 @@ function setupRevealAnimation() {
 function setupEvents() {
     menuToggle.addEventListener("click", () => {
         const isOpen = document.body.classList.toggle("menu-open");
-        menuToggle.setAttribute("aria-expanded", String(isOpen));
+
+        menuToggle.setAttribute(
+            "aria-expanded",
+            String(isOpen)
+        );
     });
 
     mainNav.addEventListener("click", (event) => {
@@ -360,10 +446,13 @@ function setupEvents() {
         });
     });
 
-    document.querySelector(".cart-trigger").addEventListener("click", openCart);
-    document.querySelectorAll("[data-close-cart]").forEach((button) => {
-        button.addEventListener("click", closeCart);
-    });
+    document.querySelector(".cart-trigger")
+        .addEventListener("click", openCart);
+
+    document.querySelectorAll("[data-close-cart]")
+        .forEach((button) => {
+            button.addEventListener("click", closeCart);
+        });
 
     cartDrawer.addEventListener("click", (event) => {
         if (event.target === cartDrawer) {
@@ -386,33 +475,56 @@ function setupEvents() {
 
         if (increaseButton) {
             const id = increaseButton.dataset.increase;
-            updateQuantity(id, (state.cart[id] || 0) + 1);
+
+            updateQuantity(
+                id,
+                (state.cart[id] || 0) + 1
+            );
         }
 
         if (decreaseButton) {
             const id = decreaseButton.dataset.decrease;
-            updateQuantity(id, (state.cart[id] || 0) - 1);
+
+            updateQuantity(
+                id,
+                (state.cart[id] || 0) - 1
+            );
         }
 
         if (removeButton) {
-            updateQuantity(removeButton.dataset.remove, 0);
+            updateQuantity(
+                removeButton.dataset.remove,
+                0
+            );
         }
     });
 
-    document.querySelector("[data-clear-cart]").addEventListener("click", () => {
-        state.cart = {};
-        saveCart();
-        renderCart();
-        showToast("Carrinho limpo.");
-    });
+    document.querySelector("[data-clear-cart]")
+        .addEventListener("click", () => {
+            state.cart = {};
 
-    document.querySelector("[data-checkout]").addEventListener("click", checkout);
+            saveCart();
+            renderCart();
 
-    document.querySelector("[data-whatsapp]").addEventListener("click", (event) => {
-        event.preventDefault();
-        const message = "Olá! Gostaria de falar com um especialista da Brilho em Foco.";
-        window.open(buildWhatsAppUrl(message), "_blank", "noopener");
-    });
+            showToast("Carrinho limpo.");
+        });
+
+    document.querySelector("[data-checkout]")
+        .addEventListener("click", checkout);
+
+    document.querySelector("[data-whatsapp]")
+        .addEventListener("click", (event) => {
+            event.preventDefault();
+
+            const message =
+                "Olá! Gostaria de falar com um especialista da Brilho em Foco.";
+
+            window.open(
+                buildWhatsAppUrl(message),
+                "_blank",
+                "noopener"
+            );
+        });
 
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
@@ -420,109 +532,43 @@ function setupEvents() {
             closeMenu();
         }
     });
-} // <--- AQUI TERMINA A SETUP EVENTS
+}
 
-// AQUI COMEÇA A SETUP FILTERS, DO LADO DE FORA!
 function setupFilters() {
-    const filterButtons = document.querySelectorAll(".filters-container .btn");
-    
+    const filterButtons = document.querySelectorAll(
+        ".filters-container .btn"
+    );
+
     if (!filterButtons.length) return;
 
-    filterButtons.forEach(button => {
+    filterButtons.forEach((button) => {
         button.addEventListener("click", (event) => {
-            filterButtons.forEach(btn => {
+
+            filterButtons.forEach((btn) => {
                 btn.classList.remove("btn-primary");
                 btn.classList.add("btn-outline");
             });
-            
+
             const clickedButton = event.target;
+
             clickedButton.classList.remove("btn-outline");
             clickedButton.classList.add("btn-primary");
 
             let category = clickedButton.textContent.trim();
-            
+
             if (category === "Shampoos") category = "Shampoo";
             if (category === "Ceras") category = "Cera";
             if (category === "Selantes") category = "Selante";
             if (category === "Vitrificadores") category = "Vitrificador";
-            if (category === "Massas") category = "Massa"; 
+            if (category === "Massas") category = "Massa";
 
             renderProducts(category);
         });
     });
 }
 
-
-
-    document.querySelectorAll('a[href^="#"]').forEach((link) => {
-        link.addEventListener("click", () => {
-            if (link.hasAttribute("data-close-cart")) {
-                closeCart();
-            }
-        });
-    });
-
-    document.querySelector(".cart-trigger").addEventListener("click", openCart);
-    document.querySelectorAll("[data-close-cart]").forEach((button) => {
-        button.addEventListener("click", closeCart);
-    });
-
-    cartDrawer.addEventListener("click", (event) => {
-        if (event.target === cartDrawer) {
-            closeCart();
-        }
-    });
-
-    productGrid.addEventListener("click", (event) => {
-        const addButton = event.target.closest("[data-add-cart]");
-
-        if (addButton) {
-            addToCart(addButton.dataset.addCart);
-        }
-    });
-
-    cartItems.addEventListener("click", (event) => {
-        const increaseButton = event.target.closest("[data-increase]");
-        const decreaseButton = event.target.closest("[data-decrease]");
-        const removeButton = event.target.closest("[data-remove]");
-
-        if (increaseButton) {
-            const id = increaseButton.dataset.increase;
-            updateQuantity(id, (state.cart[id] || 0) + 1);
-        }
-
-        if (decreaseButton) {
-            const id = decreaseButton.dataset.decrease;
-            updateQuantity(id, (state.cart[id] || 0) - 1);
-        }
-
-        if (removeButton) {
-            updateQuantity(removeButton.dataset.remove, 0);
-        }
-    });
-
-    document.querySelector("[data-clear-cart]").addEventListener("click", () => {
-        state.cart = {};
-        saveCart();
-        renderCart();
-        showToast("Carrinho limpo.");
-    });
-
-    document.querySelector("[data-checkout]").addEventListener("click", checkout);
-
-    document.querySelector("[data-whatsapp]").addEventListener("click", (event) => {
-        event.preventDefault();
-        const message = "Olá! Gostaria de falar com um especialista da Brilho em Foco.";
-        window.open(buildWhatsAppUrl(message), "_blank", "noopener");
-    });
-
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-            closeCart();
-            closeMenu();
-        }
-    });
-
+// LIMPA O CARRINHO ANTIGO (OPCIONAL)
+// localStorage.removeItem("brilhoEmFocoCart");
 
 renderProducts();
 renderCart();
